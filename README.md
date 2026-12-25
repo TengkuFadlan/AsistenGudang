@@ -1,58 +1,98 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Asisten Gudang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web sederhana untuk manajemen dan pencatatan aset gudang yang dibangun menggunakan **Laravel** dan **Blade**.
 
-## About Laravel
+## Latar Belakang
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Ide proyek ini terinspirasi dari pengalaman saya saat magang di salah satu kementerian, di mana saya sempat belajar dan melihat cara kerja aplikasi **SIMAN Kemenkeu** (Sistem Informasi Manajemen Aset Negara) dalam mendokumentasikan aset negara—mulai dari pencatatan kode barang, kondisi barang, tanggal masuk, hingga dokumentasi fotonya.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Dari situ saya tertarik untuk membuat versi yang jauh lebih sederhana untuk skala gudang pribadi atau usaha kecil sambil mempraktikkan dasar-dasar Laravel (Eloquent, autentikasi, otorisasi, upload file, dan testing).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur Saat Ini (Tahap 1)
 
-## Learning Laravel
+- **Autentikasi User**: Register, login, dan logout menggunakan email & password.
+- **1 Gudang per User**: Setiap akun yang mendaftar otomatis dibuatkan satu gudang pribadi yang terisolasi dari user lain.
+- **Dashboard Daftar Barang**: Menampilkan daftar barang yang ada di gudang user; setiap baris dapat diklik untuk membuka halaman detail.
+- **Detail Barang**: Menampilkan nama barang, kode barang (label unik per gudang), deskripsi, status kondisi (`Baik`, `Rusak Ringan`, `Rusak Berat`, `Rusak Total`), tanggal masuk gudang (input user), tanggal ditambahkan ke website (otomatis), serta foto-foto barang.
+- **Kelola Barang (CRUD)**:
+  - Menambah barang baru langsung ke dashboard gudang beserta upload banyak foto sekaligus.
+  - Mengedit informasi barang, menambah foto baru, atau menghapus foto tertentu (kecuali tanggal ditambahkan ke website yang tetap otomatis dan tidak dapat diubah).
+  - Menghapus barang beserta file fotonya dari gudang.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Rencana Pengembangan Berikutnya
+- Integrasi AI LLM Chat sederhana untuk tanya-jawab seputar kondisi dan daftar aset di gudang.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tech Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Backend**: PHP 8.3+, Laravel 13
+- **Frontend**: Blade, Tailwind CSS v4, Vite
+- **Database**: MySQL / MariaDB
+- **Testing**: Pest
 
-## Agentic Development
+## Struktur Database
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- `users` — data akun pengguna.
+- `warehouses` — data gudang (relasi 1-ke-1 dengan `users`).
+- `items` — data barang di dalam gudang (`warehouse_id`, `code`, `name`, `description`, `condition`, `entered_at`, `created_at`).
+- `item_images` — menyimpan path foto-foto untuk setiap barang (relasi 1-ke-banyak dengan `items`).
+
+## Cara Instalasi & Menjalankan Lokal
+
+### Prasyarat
+- PHP >= 8.3 (dengan ekstensi `pdo_mysql`, `gd`, `mbstring`, `fileinfo`)
+- Composer
+- Node.js & npm
+- MySQL atau MariaDB
+
+### Langkah-langkah
+
+1. **Clone repository**
+   ```bash
+   git clone https://github.com/<username>/AsistenGudang.git
+   cd AsistenGudang
+   ```
+
+2. **Install dependency PHP dan JavaScript**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Salin file `.env` dan generate application key**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Buat database MySQL/MariaDB**
+   Buat database baru bernama `asisten_gudang`, lalu sesuaikan kredensial di file `.env`:
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=asisten_gudang
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+5. **Buat symlink storage dan jalankan migrasi**
+   ```bash
+   php artisan storage:link
+   php artisan migrate
+   ```
+   *(Opsional) Jalankan `php artisan migrate --seed` jika ingin mengisi akun contoh `test@example.com` dengan password `password` beserta beberapa data barang awal.*
+
+6. **Build aset frontend dan jalankan server**
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Aplikasi dapat diakses di `http://localhost:8000`.
+
+## Menjalankan Test
+
+Proyek ini menggunakan Pest dengan database SQLite in-memory untuk pengujian:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

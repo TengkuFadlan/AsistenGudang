@@ -1,5 +1,7 @@
 # Asisten Gudang
 
+<img width="948" height="547" alt="screenshot_20261225_195320-region" src="https://github.com/user-attachments/assets/8e068b53-6621-49df-a0ac-712e4a1a4765" />
+
 Aplikasi web sederhana untuk manajemen dan pencatatan aset gudang yang dibangun menggunakan **Laravel** dan **Blade**.
 
 ## Latar Belakang
@@ -8,7 +10,9 @@ Ide proyek ini terinspirasi dari pengalaman saya saat magang di salah satu kemen
 
 Dari situ saya tertarik untuk membuat versi yang jauh lebih sederhana untuk skala gudang pribadi atau usaha kecil sambil mempraktikkan dasar-dasar Laravel (Eloquent, autentikasi, otorisasi, upload file, dan testing).
 
-## Fitur Saat Ini (Tahap 1)
+## Fitur Saat Ini
+
+<img width="1332" height="728" alt="screenshot_20261225_195252-region" src="https://github.com/user-attachments/assets/9aeea2e8-2b45-4409-bcb7-56b98d649e3b" />
 
 - **Autentikasi User**: Register, login, dan logout menggunakan email & password.
 - **1 Gudang per User**: Setiap akun yang mendaftar otomatis dibuatkan satu gudang pribadi yang terisolasi dari user lain.

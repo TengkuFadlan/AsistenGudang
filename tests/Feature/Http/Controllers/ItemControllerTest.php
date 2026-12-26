@@ -65,6 +65,91 @@ describe('dashboard index', function () {
         $response->assertOk()
             ->assertSeeText('Belum ada barang di gudang.');
     });
+
+    it('sorts dashboard items alphabetically by name in ascending and descending order', function (
+        string $direction,
+        array $expectedOrder,
+    ) {
+        $user = User::factory()->create();
+        $warehouse = Warehouse::factory()->for($user)->create();
+        Item::factory()->for($warehouse)->create(['name' => 'Troli Barang']);
+        Item::factory()->for($warehouse)->create(['name' => 'alat ukur']);
+        Item::factory()->for($warehouse)->create(['name' => 'Meja Kerja']);
+
+        $response = $this->actingAs($user)->get(route('dashboard', [
+            'sort' => 'name',
+            'direction' => $direction,
+        ]));
+
+        $response->assertOk()
+            ->assertSeeTextInOrder($expectedOrder);
+    })->with([
+        'alphabetical A to Z' => ['asc', ['alat ukur', 'Meja Kerja', 'Troli Barang']],
+        'alphabetical Z to A' => ['desc', ['Troli Barang', 'Meja Kerja', 'alat ukur']],
+    ]);
+
+    it('sorts dashboard items by warehouse entry date in ascending and descending order', function (
+        string $direction,
+        array $expectedOrder,
+    ) {
+        $user = User::factory()->create();
+        $warehouse = Warehouse::factory()->for($user)->create();
+        Item::factory()->for($warehouse)->create(['name' => 'Barang Tengah', 'entered_at' => '2026-06-15']);
+        Item::factory()->for($warehouse)->create(['name' => 'Barang Terlama', 'entered_at' => '2026-01-10']);
+        Item::factory()->for($warehouse)->create(['name' => 'Barang Terbaru', 'entered_at' => '2026-12-20']);
+
+        $response = $this->actingAs($user)->get(route('dashboard', [
+            'sort' => 'entered_at',
+            'direction' => $direction,
+        ]));
+
+        $response->assertOk()
+            ->assertSeeTextInOrder($expectedOrder);
+    })->with([
+        'oldest entry date first' => ['asc', ['Barang Terlama', 'Barang Tengah', 'Barang Terbaru']],
+        'newest entry date first' => ['desc', ['Barang Terbaru', 'Barang Tengah', 'Barang Terlama']],
+    ]);
+
+    it('sorts dashboard items by condition severity from Baik to Rusak Total and in reverse', function (
+        string $direction,
+        array $expectedOrder,
+    ) {
+        $user = User::factory()->create();
+        $warehouse = Warehouse::factory()->for($user)->create();
+        Item::factory()->for($warehouse)->majorDamage()->create(['name' => 'Item Rusak Berat']);
+        Item::factory()->for($warehouse)->create(['name' => 'Item Baik', 'condition' => ItemCondition::Good]);
+        Item::factory()->for($warehouse)->totalDamage()->create(['name' => 'Item Rusak Total']);
+        Item::factory()->for($warehouse)->minorDamage()->create(['name' => 'Item Rusak Ringan']);
+
+        $response = $this->actingAs($user)->get(route('dashboard', [
+            'sort' => 'condition',
+            'direction' => $direction,
+        ]));
+
+        $response->assertOk()
+            ->assertSeeTextInOrder($expectedOrder);
+    })->with([
+        'Baik to Rusak Total' => ['asc', ['Item Baik', 'Item Rusak Ringan', 'Item Rusak Berat', 'Item Rusak Total']],
+        'Rusak Total to Baik' => ['desc', ['Item Rusak Total', 'Item Rusak Berat', 'Item Rusak Ringan', 'Item Baik']],
+    ]);
+
+    it('ignores invalid or injected sort and direction query parameters', function () {
+        $user = User::factory()->create();
+        $warehouse = Warehouse::factory()->for($user)->create();
+        travelTo('2026-12-01 08:00:00');
+        Item::factory()->for($warehouse)->create(['name' => 'Barang Pertama']);
+        travelTo('2026-12-02 08:00:00');
+        Item::factory()->for($warehouse)->create(['name' => 'Barang Kedua']);
+
+        $response = $this->actingAs($user)->get(route('dashboard', [
+            'sort' => 'name; DROP TABLE items;--',
+            'direction' => 'ASC; DROP TABLE items;--',
+        ]));
+
+        $response->assertOk()
+            ->assertSeeTextInOrder(['Barang Kedua', 'Barang Pertama']);
+        $this->assertDatabaseCount('items', 2);
+    });
 });
 
 describe('create and store item', function () {

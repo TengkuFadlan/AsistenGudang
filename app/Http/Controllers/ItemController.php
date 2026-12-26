@@ -21,14 +21,26 @@ class ItemController extends Controller
     {
         $warehouse = $request->user()->getOrCreateWarehouse();
 
+        $allowedSorts = ['name', 'entered_at', 'condition'];
+        $requestedSort = $request->query('sort');
+        $sort = in_array($requestedSort, $allowedSorts, true) ? $requestedSort : null;
+
+        $requestedDirection = $request->query('direction');
+        $defaultDirection = $sort === 'entered_at' ? 'desc' : 'asc';
+        $direction = in_array($requestedDirection, ['asc', 'desc'], true)
+            ? $requestedDirection
+            : ($sort !== null ? $defaultDirection : 'desc');
+
         $items = $warehouse->items()
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(15);
+            ->sortedBy($sort, $direction)
+            ->paginate(15)
+            ->withQueryString();
 
         return view('dashboard', [
             'warehouse' => $warehouse,
             'items' => $items,
+            'sort' => $sort,
+            'direction' => $direction,
         ]);
     }
 

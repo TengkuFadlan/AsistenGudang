@@ -12,7 +12,11 @@ Dari situ saya tertarik untuk membuat versi yang jauh lebih sederhana untuk skal
 
 ## Fitur Saat Ini
 
-<img width="1332" height="728" alt="screenshot_20261225_195252-region" src="https://github.com/user-attachments/assets/9aeea2e8-2b45-4409-bcb7-56b98d649e3b" />
+Gambar Dashboard
+<img width="1447" height="1080" alt="screenshot_20261228_085536-region" src="https://github.com/user-attachments/assets/abe81e10-b0d5-43fe-9056-bfc90e79368e" />
+
+Gambar Tanya AsistenGudang
+<img width="1347" height="1080" alt="screenshot_20261228_085940-region" src="https://github.com/user-attachments/assets/f0b653d7-a8e3-49a8-855f-cde60f18b584" />
 
 - **Autentikasi User**: Register, login, dan logout menggunakan email & password.
 - **1 Gudang per User**: Setiap akun yang mendaftar otomatis dibuatkan satu gudang pribadi yang terisolasi dari user lain.

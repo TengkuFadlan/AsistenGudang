@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ItemController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -31,4 +32,10 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/dashboard', [ItemController::class, 'index'])->name('dashboard');
     Route::resource('items', ItemController::class)->except(['index']);
+
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/chat', [ChatController::class, 'store'])
+        ->middleware('throttle:ai-chat')
+        ->name('chat.store');
+    Route::delete('/chat', [ChatController::class, 'destroy'])->name('chat.destroy');
 });

@@ -16,15 +16,18 @@ Dari situ saya tertarik untuk membuat versi yang jauh lebih sederhana untuk skal
 
 - **Autentikasi User**: Register, login, dan logout menggunakan email & password.
 - **1 Gudang per User**: Setiap akun yang mendaftar otomatis dibuatkan satu gudang pribadi yang terisolasi dari user lain.
-- **Dashboard Daftar Barang**: Menampilkan daftar barang yang ada di gudang user; setiap baris dapat diklik untuk membuka halaman detail.
+- **Dashboard Daftar Barang**: Menampilkan daftar barang yang ada di gudang user; setiap baris dapat diklik untuk membuka halaman detail. Dilengkapi fitur pengurutan (sort) berdasarkan nama barang (A–Z / Z–A), tanggal masuk gudang (terbaru / terlama), dan kondisi barang (`Baik` ke `Rusak Total` dan sebaliknya).
 - **Detail Barang**: Menampilkan nama barang, kode barang (label unik per gudang), deskripsi, status kondisi (`Baik`, `Rusak Ringan`, `Rusak Berat`, `Rusak Total`), tanggal masuk gudang (input user), tanggal ditambahkan ke website (otomatis), serta foto-foto barang.
 - **Kelola Barang (CRUD)**:
   - Menambah barang baru langsung ke dashboard gudang beserta upload banyak foto sekaligus.
   - Mengedit informasi barang, menambah foto baru, atau menghapus foto tertentu (kecuali tanggal ditambahkan ke website yang tetap otomatis dan tidak dapat diubah).
   - Menghapus barang beserta file fotonya dari gudang.
-
-### Rencana Pengembangan Berikutnya
-- Integrasi AI LLM Chat sederhana untuk tanya-jawab seputar kondisi dan daftar aset di gudang.
+- **Chatroom Asisten Gudang (AI)**:
+  - Halaman chat terpisah yang bisa diakses lewat tombol **Tanya Asisten Gudang** di dashboard.
+  - AI otomatis membaca daftar, deskripsi, kondisi, dan tanggal masuk barang dari gudang milik user yang sedang login (*context injection*) untuk menjawab pertanyaan inventaris seperti jumlah barang, filter kondisi, analisis ketersediaan/setup barang, atau saran perbaikan.
+  - Pembatasan topik lewat *system prompt* agar AI hanya menjawab pertanyaan seputar data dan pengelolaan gudang.
+  - Riwayat percakapan tersimpan per user dan bisa dihapus kapan saja lewat tombol **Hapus Riwayat**.
+  - Mendukung multi-provider lewat `.env` (`gemini`, `openai`, `claude`, `groq`, `openrouter`), dengan batas jumlah riwayat yang dikirim ke API (`AI_HISTORY_LIMIT`, default `5` pesan) dan *rate limit* `10` pesan/menit per user agar lebih hemat kuota API.
 
 ## Tech Stack
 
@@ -39,6 +42,7 @@ Dari situ saya tertarik untuk membuat versi yang jauh lebih sederhana untuk skal
 - `warehouses` — data gudang (relasi 1-ke-1 dengan `users`).
 - `items` — data barang di dalam gudang (`warehouse_id`, `code`, `name`, `description`, `condition`, `entered_at`, `created_at`).
 - `item_images` — menyimpan path foto-foto untuk setiap barang (relasi 1-ke-banyak dengan `items`).
+- `chat_messages` — menyimpan riwayat percakapan antara user dan AI Asisten Gudang (relasi 1-ke-banyak dengan `users`).
 
 ## Cara Instalasi & Menjalankan Lokal
 
@@ -79,14 +83,26 @@ Dari situ saya tertarik untuk membuat versi yang jauh lebih sederhana untuk skal
    DB_PASSWORD=
    ```
 
-5. **Buat symlink storage dan jalankan migrasi**
+5. **Konfigurasi AI Chat (Opsional, diperlukan untuk fitur Tanya Asisten Gudang)**
+   Atur provider, API key, dan model AI di file `.env`:
+   ```dotenv
+   AI_PROVIDER=gemini
+   AI_API_KEY=your_api_key_here
+   AI_MODEL=gemini-2.5-flash
+   AI_BASE_URL=
+   AI_HISTORY_LIMIT=5
+   AI_TIMEOUT=30
+   ```
+   Provider yang didukung: `gemini`, `openai`, `claude`, `groq`, dan `openrouter`. `AI_BASE_URL` bisa dikosongkan kecuali ingin menggunakan endpoint custom.
+
+6. **Buat symlink storage dan jalankan migrasi**
    ```bash
    php artisan storage:link
    php artisan migrate
    ```
    *(Opsional) Jalankan `php artisan migrate --seed` jika ingin mengisi akun contoh `test@example.com` dengan password `password` beserta beberapa data barang awal.*
 
-6. **Build aset frontend dan jalankan server**
+7. **Build aset frontend dan jalankan server**
    ```bash
    npm run build
    php artisan serve

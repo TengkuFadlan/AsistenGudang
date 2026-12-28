@@ -46,6 +46,13 @@
             </div>
 
             <a
+                href="{{ route('chat.index') }}"
+                class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+            >
+                Tanya Asisten Gudang
+            </a>
+
+            <a
                 href="{{ route('items.create') }}"
                 class="inline-flex items-center rounded-md bg-teal-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700"
             >

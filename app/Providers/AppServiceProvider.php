@@ -31,5 +31,11 @@ class AppServiceProvider extends ServiceProvider
                 Str::transliterate(Str::lower($request->string('email')->toString()).'|'.$request->ip())
             );
         });
+
+        RateLimiter::for('ai-chat', function (Request $request): Limit {
+            return Limit::perMinute(10)->by(
+                (string) ($request->user()?->id ?? $request->ip())
+            );
+        });
     }
 }
